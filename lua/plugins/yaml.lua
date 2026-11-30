@@ -33,6 +33,13 @@ local function refresh_k8s_filetypes(schemas, schema_url)
   end
 
   -- Startup never waits on the cluster: bounded, off the main loop.
+  -- Without kubectl (a fresh macOS box, a container) vim.system raises
+  -- ENOENT, and because this runs inside nvim-lspconfig's `opts` function that
+  -- error aborts *every* LSP server, not just yamlls. The cached globs above
+  -- still apply; only the refresh is skipped.
+  if vim.fn.executable("kubectl") == 0 then
+    return
+  end
   vim.system({ "kubectl", "api-resources", "--no-headers" }, { text = true, timeout = 5000 }, function(res)
     if res.code ~= 0 or not res.stdout or res.stdout == "" then
       return

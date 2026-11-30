@@ -71,6 +71,10 @@ end
 return {
   {
     "milanglacier/minuet-ai.nvim",
+    -- The completion endpoint is the homelab proxy; machines that cannot
+    -- reach it (isolated VLANs, off-site laptops) would pay a 10s timeout on
+    -- the first insert pause. Set MINUET_OFF=1 in the machine's shell profile.
+    enabled = vim.env.MINUET_OFF ~= "1",
     config = function()
       M.config()
     end,
