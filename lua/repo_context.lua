@@ -175,7 +175,10 @@ local function gather(bufnr)
     cache[bufnr] = M.compose(entries, opts)
     inflight[bufnr] = nil
     if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_exec_autocmds("User", { pattern = "RepoContextReady", buffer = bufnr })
+      -- Neovim 0.12 rejects `buf` together with `pattern` ("Conflict: 'pattern'
+      -- not allowed with 'buf'"), so this event is global. A listener that cares
+      -- about one buffer must compare it itself.
+      vim.api.nvim_exec_autocmds("User", { pattern = "RepoContextReady" })
     end
   end
 
