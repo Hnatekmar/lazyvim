@@ -175,7 +175,12 @@ local function gather(bufnr)
     cache[bufnr] = M.compose(entries, opts)
     inflight[bufnr] = nil
     if vim.api.nvim_buf_is_valid(bufnr) then
-      vim.api.nvim_exec_autocmds("User", { pattern = "RepoContextReady", buffer = bufnr })
+      -- nvim_exec_autocmds rejects pattern together with buffer (Neovim 0.12:
+      -- "Conflict: 'pattern' not allowed with 'buf'"). Run it in the buffer
+      -- context so the event still fires with this buffer as <abuf>.
+      vim.api.nvim_buf_call(bufnr, function()
+        vim.api.nvim_exec_autocmds("User", { pattern = "RepoContextReady" })
+      end)
     end
   end
 
